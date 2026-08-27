@@ -1,11 +1,9 @@
 const { fetchImageStream } = require('./_pixiv')
 
-// Only allow proxying actual Pixiv image CDN hosts to prevent this endpoint
-// from being abused as an open proxy for arbitrary URLs (SSRF guard).
-const ALLOWED_HOSTS = [
-  'i.pximg.net',
-  's.pximg.net',
-]
+// Only Pixiv's own image CDN hosts are allowed through this proxy — this
+// prevents the endpoint from being abused as an open proxy for arbitrary
+// URLs (a classic SSRF vector if left unchecked).
+const ALLOWED_HOSTS = ['i.pximg.net', 's.pximg.net']
 
 module.exports = async (req, res) => {
   const { url } = req.query
@@ -35,9 +33,7 @@ module.exports = async (req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*')
 
     upstream.on('error', () => {
-      if (!res.headersSent) {
-        res.statusCode = 502
-      }
+      if (!res.headersSent) res.statusCode = 502
       res.end()
     })
     upstream.pipe(res)

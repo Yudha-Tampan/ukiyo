@@ -6,248 +6,190 @@
 <title>Ukiyo — Pixiv Art Explorer</title>
 <meta name="description" content="Jelajahi karya seni Pixiv berdasarkan tag secara cepat dan modern." />
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/3.4.4/tailwind.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          ink: {
-            950: '#0A0B10',
-            900: '#0F1220',
-            800: '#161A2E',
-            700: '#1F2440',
-          },
-          coral: {
-            400: '#FF6FA0',
-            500: '#FF4D8D',
-            600: '#E8397A',
-          },
-          lav: {
-            300: '#C6C2FF',
-            400: '#A8A2FF',
-          },
-        },
-        fontFamily: {
-          display: ['Fraunces', 'serif'],
-          body: ['Manrope', 'sans-serif'],
-        },
-      },
-    },
-  }
-</script>
-
-<style>
-  html { scroll-behavior: smooth; }
-  body {
-    background: radial-gradient(ellipse 120% 80% at 50% -10%, #1F2440 0%, #0A0B10 55%);
-    min-height: 100vh;
-  }
-  ::selection { background: #FF4D8D; color: #0A0B10; }
-
-  ::-webkit-scrollbar { width: 10px; }
-  ::-webkit-scrollbar-track { background: #0A0B10; }
-  ::-webkit-scrollbar-thumb { background: #2A2F52; border-radius: 999px; }
-  ::-webkit-scrollbar-thumb:hover { background: #FF4D8D; }
-
-  /* Masonry via CSS columns */
-  .masonry {
-    column-count: 1;
-    column-gap: 1rem;
-  }
-  @media (min-width: 640px) { .masonry { column-count: 2; } }
-  @media (min-width: 900px) { .masonry { column-count: 3; } }
-  @media (min-width: 1280px) { .masonry { column-count: 4; } }
-  .masonry-item {
-    break-inside: avoid;
-    margin-bottom: 1rem;
-  }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .card-enter { animation: fadeUp .5s cubic-bezier(.16,1,.3,1) both; }
-
-  @keyframes shimmer {
-    0% { background-position: -400px 0; }
-    100% { background-position: 400px 0; }
-  }
-  .skeleton {
-    background: linear-gradient(90deg, #161A2E 25%, #1F2440 37%, #161A2E 63%);
-    background-size: 400px 100%;
-    animation: shimmer 1.4s ease-in-out infinite;
-  }
-
-  @keyframes floatSlow {
-    0%, 100% { transform: translate(0,0) scale(1); }
-    50% { transform: translate(30px,-20px) scale(1.05); }
-  }
-  .blob { animation: floatSlow 12s ease-in-out infinite; }
-
-  .grain::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.035;
-    z-index: 1;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  .btn-press:active { transform: scale(0.96); }
-
-  .tag-chip {
-    transition: all .18s cubic-bezier(.4,0,.2,1);
-  }
-  .tag-chip:hover { transform: translateY(-2px); }
-
-  .lightbox-enter { animation: lbIn .35s cubic-bezier(.16,1,.3,1) both; }
-  @keyframes lbIn {
-    from { opacity: 0; transform: scale(.96); }
-    to { opacity: 1; transform: scale(1); }
-  }
-
-  .focus-ring:focus-visible {
-    outline: 2px solid #FF4D8D;
-    outline-offset: 2px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.001ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.001ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
-</style>
+<link rel="stylesheet" href="/styles.css">
 </head>
-<body class="font-body text-slate-200 grain relative overflow-x-hidden">
+<body class="grain">
 
-  <!-- Ambient background blobs -->
-  <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
-    <div class="blob absolute -top-32 -left-20 w-96 h-96 bg-coral-500/20 rounded-full blur-[100px]"></div>
-    <div class="blob absolute top-1/3 -right-32 w-[28rem] h-[28rem] bg-lav-400/10 rounded-full blur-[120px]" style="animation-delay:-4s"></div>
-    <div class="blob absolute bottom-0 left-1/4 w-80 h-80 bg-coral-600/10 rounded-full blur-[100px]" style="animation-delay:-8s"></div>
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
   </div>
 
-  <!-- Header -->
-  <header class="relative z-10">
-    <nav class="max-w-6xl mx-auto px-5 sm:px-8 pt-7 pb-4 flex items-center justify-between">
-      <a href="#" class="flex items-center gap-2.5 group">
-        <span class="w-8 h-8 rounded-full bg-gradient-to-br from-coral-400 to-lav-400 flex items-center justify-center font-display font-bold text-ink-950 text-sm group-hover:rotate-12 transition-transform duration-300">浮</span>
-        <span class="font-display text-xl tracking-tight text-white">Ukiyo</span>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="#" class="brand">
+        <span class="brand-mark">浮</span>
+        <span class="brand-name">Ukiyo</span>
       </a>
-      <span class="text-xs text-slate-500 hidden sm:block">Penjelajah karya seni tak resmi</span>
-    </nav>
+      <span class="tagline-small">Penjelajah karya seni tak resmi</span>
+    </div>
   </header>
 
-  <!-- Hero -->
-  <section class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-16 pb-10">
-    <p class="text-coral-400 text-sm font-semibold tracking-[0.2em] uppercase mb-4 card-enter" style="animation-delay:.05s">Cari &middot; Temukan &middot; Kagumi</p>
-    <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl leading-[1.05] text-white max-w-3xl card-enter" style="animation-delay:.1s">
-      Setiap tag adalah <span class="italic text-coral-400">pintu</span> menuju galeri baru.
-    </h1>
-    <p class="mt-5 text-slate-400 max-w-xl text-base sm:text-lg card-enter" style="animation-delay:.18s">
-      Masukkan tag, atur jumlah, dan biarkan Ukiyo mengumpulkan ilustrasi segar dari Pixiv untukmu &mdash; lengkap dengan mode acak halaman agar hasilnya tak pernah sama dua kali.
-    </p>
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow card-enter" style="animation-delay:.05s">Cari &middot; Temukan &middot; Kagumi</p>
+      <h1 class="hero-title card-enter" style="animation-delay:.1s">
+        Setiap tag adalah <em>pintu</em> menuju galeri baru.
+      </h1>
+      <p class="hero-desc card-enter" style="animation-delay:.18s">
+        Masukkan tag, atur jumlah, dan biarkan Ukiyo mengumpulkan ilustrasi segar dari Pixiv untukmu &mdash; lengkap dengan mode acak halaman agar hasilnya tak pernah sama dua kali.
+      </p>
 
-    <!-- Search form -->
-    <form id="searchForm" class="mt-9 card-enter" style="animation-delay:.26s">
-      <div class="flex flex-col sm:flex-row gap-3 max-w-2xl">
-        <div class="relative flex-1">
-          <input
-            id="tagInput"
-            type="text"
-            required
-            placeholder="mis. hutao, landscape, cyberpunk city..."
-            class="focus-ring w-full bg-ink-800/80 border border-white/10 rounded-2xl px-5 py-4 text-white placeholder:text-slate-500 focus:border-coral-500/60 transition-colors duration-200"
-            autocomplete="off"
-          />
+      <form id="searchForm" class="search-form card-enter" style="animation-delay:.26s">
+        <div class="search-row">
+          <div class="input-wrap">
+            <input
+              id="tagInput"
+              type="text"
+              required
+              placeholder="mis. hutao, landscape, cyberpunk city..."
+              class="text-input focus-ring"
+              autocomplete="off"
+            />
+          </div>
+          <div class="btn-row">
+            <select id="countSelect" class="select-input focus-ring">
+              <option value="6">6 hasil</option>
+              <option value="12" selected>12 hasil</option>
+              <option value="20">20 hasil</option>
+            </select>
+            <button type="submit" id="searchBtn" class="btn-primary focus-ring">
+              <svg id="searchIcon" class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <span>Jelajah</span>
+            </button>
+          </div>
         </div>
-        <div class="flex gap-3">
-          <select id="countSelect" class="focus-ring bg-ink-800/80 border border-white/10 rounded-2xl px-4 text-slate-300 focus:border-coral-500/60 transition-colors">
-            <option value="6">6 hasil</option>
-            <option value="12" selected>12 hasil</option>
-            <option value="20">20 hasil</option>
-          </select>
-          <button type="submit" id="searchBtn" class="btn-press focus-ring shrink-0 bg-coral-500 hover:bg-coral-400 text-ink-950 font-semibold rounded-2xl px-6 py-4 transition-all duration-200 hover:shadow-[0_0_30px_-5px_rgba(255,77,141,0.6)] flex items-center gap-2">
-            <svg id="searchIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <span>Jelajah</span>
-          </button>
+        <div class="suggested-tags">
+          <span class="suggested-label">Coba:</span>
+          <button type="button" data-tag="landscape" class="tag-chip">landscape</button>
+          <button type="button" data-tag="cat" class="tag-chip">cat</button>
+          <button type="button" data-tag="cyberpunk" class="tag-chip">cyberpunk</button>
+          <button type="button" data-tag="original" class="tag-chip">original</button>
         </div>
-      </div>
-      <div class="flex flex-wrap gap-2 mt-4">
-        <span class="text-xs text-slate-500 mt-1.5 mr-1">Coba:</span>
-        <button type="button" data-tag="landscape" class="tag-chip text-xs bg-white/5 hover:bg-coral-500/20 hover:text-coral-300 border border-white/10 rounded-full px-3 py-1.5 text-slate-300">landscape</button>
-        <button type="button" data-tag="cat" class="tag-chip text-xs bg-white/5 hover:bg-coral-500/20 hover:text-coral-300 border border-white/10 rounded-full px-3 py-1.5 text-slate-300">cat</button>
-        <button type="button" data-tag="cyberpunk" class="tag-chip text-xs bg-white/5 hover:bg-coral-500/20 hover:text-coral-300 border border-white/10 rounded-full px-3 py-1.5 text-slate-300">cyberpunk</button>
-        <button type="button" data-tag="original" class="tag-chip text-xs bg-white/5 hover:bg-coral-500/20 hover:text-coral-300 border border-white/10 rounded-full px-3 py-1.5 text-slate-300">original</button>
-      </div>
-    </form>
+      </form>
+    </div>
   </section>
 
-  <!-- Status / meta bar -->
-  <div id="metaBar" class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 hidden">
-    <div class="flex items-center justify-between border-t border-white/10 pt-4 pb-2 text-sm text-slate-400">
-      <span id="metaText"></span>
-      <button id="shuffleBtn" class="btn-press focus-ring flex items-center gap-1.5 text-slate-300 hover:text-coral-400 transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-        Acak ulang halaman
-      </button>
+  <!-- Categories -->
+  <section id="categoriesSection" class="categories">
+    <div class="container">
+      <div class="categories-head">
+        <h2 class="categories-title">Jelajahi kategori</h2>
+        <p class="categories-sub">Atau langsung pilih salah satu untuk memulai</p>
+      </div>
+      <div class="categories-grid">
+        <button type="button" class="cat-card" data-tag="original" style="--cat-accent:#FF4D8D">
+          <span class="cat-emoji">🎨</span>
+          <span class="cat-name">Original</span>
+        </button>
+        <button type="button" class="cat-card" data-tag="landscape" style="--cat-accent:#5EC8FF">
+          <span class="cat-emoji">🏞️</span>
+          <span class="cat-name">Landscape</span>
+        </button>
+        <button type="button" class="cat-card" data-tag="portrait" style="--cat-accent:#FFB35E">
+          <span class="cat-emoji">🖼️</span>
+          <span class="cat-name">Portrait</span>
+        </button>
+        <button type="button" class="cat-card" data-tag="fantasy" style="--cat-accent:#A8A2FF">
+          <span class="cat-emoji">🧝</span>
+          <span class="cat-name">Fantasy</span>
+        </button>
+        <button type="button" class="cat-card" data-tag="cyberpunk" style="--cat-accent:#FF5E7E">
+          <span class="cat-emoji">🌆</span>
+          <span class="cat-name">Cyberpunk</span>
+        </button>
+        <button type="button" class="cat-card" data-tag="animal" style="--cat-accent:#FFD25E">
+          <span class="cat-emoji">🐾</span>
+          <span class="cat-name">Animal</span>
+        </button>
+        <button type="button" class="cat-card" data-tag="food" style="--cat-accent:#FF8A5E">
+          <span class="cat-emoji">🍜</span>
+          <span class="cat-name">Food</span>
+        </button>
+        <button type="button" class="cat-card" data-tag="scenery" style="--cat-accent:#5EFFC2">
+          <span class="cat-emoji">🌅</span>
+          <span class="cat-name">Scenery</span>
+        </button>
+        <button type="button" class="cat-card" data-tag="mecha" style="--cat-accent:#8A9AFF">
+          <span class="cat-emoji">🤖</span>
+          <span class="cat-name">Mecha</span>
+        </button>
+        <button type="button" class="cat-card" data-tag="chibi" style="--cat-accent:#FF9EDB">
+          <span class="cat-emoji">🧸</span>
+          <span class="cat-name">Chibi</span>
+        </button>
+        <button type="button" class="cat-card" data-tag="horror" style="--cat-accent:#B85EFF">
+          <span class="cat-emoji">👻</span>
+          <span class="cat-name">Horror</span>
+        </button>
+        <button type="button" class="cat-card" data-tag="mythology" style="--cat-accent:#FFD65E">
+          <span class="cat-emoji">🐉</span>
+          <span class="cat-name">Mythology</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div id="metaBar" class="meta-bar hidden">
+    <div class="container">
+      <div class="meta-inner">
+        <span id="metaText"></span>
+        <button id="shuffleBtn" class="shuffle-btn focus-ring">
+          <svg class="icon-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          Acak ulang halaman
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- Results -->
-  <main class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-8">
-    <div id="emptyState" class="text-center py-24">
-      <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/5 border border-white/10 mb-5">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+  <main>
+    <div class="container">
+      <div id="emptyState" class="state-block">
+        <div class="state-icon-wrap">
+          <svg class="icon" style="width:1.75rem;height:1.75rem;color:var(--slate-500)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </div>
+        <p class="state-title">Belum ada yang dijelajahi</p>
+        <p class="state-desc">Ketik sebuah tag di atas untuk mulai menemukan ilustrasi.</p>
       </div>
-      <p class="font-display text-2xl text-white">Belum ada yang dijelajahi</p>
-      <p class="text-slate-500 mt-2 max-w-sm mx-auto">Ketik sebuah tag di atas untuk mulai menemukan ilustrasi.</p>
-    </div>
 
-    <div id="errorState" class="hidden text-center py-24">
-      <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 mb-5">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div id="errorState" class="state-block hidden">
+        <div class="state-icon-wrap error">
+          <svg class="icon" style="width:1.75rem;height:1.75rem;color:var(--red-400)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <p class="state-title">Terjadi kendala</p>
+        <p id="errorText" class="state-desc"></p>
       </div>
-      <p class="font-display text-2xl text-white">Terjadi kendala</p>
-      <p id="errorText" class="text-slate-500 mt-2 max-w-md mx-auto"></p>
-    </div>
 
-    <div id="skeletonGrid" class="masonry hidden">
-      <!-- injected skeletons -->
+      <div id="skeletonGrid" class="masonry hidden"></div>
+      <div id="resultsGrid" class="masonry"></div>
     </div>
-
-    <div id="resultsGrid" class="masonry"></div>
   </main>
 
-  <footer class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-10 border-t border-white/5 mt-6">
-    <p class="text-xs text-slate-600">
-      Ukiyo bukan produk resmi Pixiv. Semua karya tetap milik penciptanya masing-masing &mdash; hormati lisensi dan kreditkan senimannya.
-    </p>
+  <footer>
+    <div class="container">
+      <p class="footer-note">
+        Ukiyo bukan produk resmi Pixiv. Semua karya tetap milik penciptanya masing-masing &mdash; hormati lisensi dan kreditkan senimannya.
+      </p>
+    </div>
   </footer>
 
-  <!-- Lightbox -->
-  <div id="lightbox" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm items-center justify-center p-4 sm:p-8">
-    <div class="lightbox-enter relative max-w-5xl w-full max-h-[90vh] flex flex-col bg-ink-900 border border-white/10 rounded-3xl overflow-hidden shadow-2xl">
-      <button id="closeLightbox" class="focus-ring absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/50 hover:bg-coral-500 text-white flex items-center justify-center transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  <div id="lightbox" class="lightbox hidden">
+    <div class="lightbox-panel">
+      <button id="closeLightbox" class="lightbox-close focus-ring">
+        <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
-      <div class="flex-1 overflow-y-auto">
-        <div id="lightboxImages" class="bg-ink-950 flex flex-col items-center gap-1"></div>
-        <div class="p-6">
-          <h3 id="lightboxTitle" class="font-display text-2xl text-white mb-1"></h3>
-          <p id="lightboxAuthor" class="text-coral-400 text-sm mb-4"></p>
-          <div id="lightboxTags" class="flex flex-wrap gap-2 mb-4"></div>
-          <div class="flex items-center gap-4 text-sm text-slate-400">
-            <span id="lightboxBookmarks" class="flex items-center gap-1.5"></span>
+      <div class="lightbox-scroll">
+        <div id="lightboxImages" class="lightbox-images"></div>
+        <div class="lightbox-info">
+          <h3 id="lightboxTitle" class="lightbox-title"></h3>
+          <p id="lightboxAuthor" class="lightbox-author"></p>
+          <div id="lightboxTags" class="lightbox-tags"></div>
+          <div class="lightbox-stats">
+            <span id="lightboxBookmarks"></span>
             <span id="lightboxDims"></span>
           </div>
         </div>

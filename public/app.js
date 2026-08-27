@@ -16,6 +16,7 @@
     errorText: document.getElementById('errorText'),
     skeletonGrid: document.getElementById('skeletonGrid'),
     resultsGrid: document.getElementById('resultsGrid'),
+    categoriesSection: document.getElementById('categoriesSection'),
     lightbox: document.getElementById('lightbox'),
     closeLightbox: document.getElementById('closeLightbox'),
     lightboxImages: document.getElementById('lightboxImages'),
@@ -42,16 +43,15 @@
   function setLoading(loading) {
     isLoading = loading
     els.searchBtn.disabled = loading
-    els.searchBtn.classList.toggle('opacity-60', loading)
-    els.searchBtn.classList.toggle('cursor-not-allowed', loading)
-    els.searchIcon.classList.toggle('animate-spin', loading)
+    els.searchBtn.classList.toggle('is-loading', loading)
+    els.searchIcon.classList.toggle('spin', loading)
   }
 
   function renderSkeletons(count) {
     const heights = [220, 280, 200, 320, 240, 260, 300, 210]
     els.skeletonGrid.innerHTML = Array.from({ length: count }, (_, i) => `
       <div class="masonry-item">
-        <div class="skeleton rounded-2xl w-full" style="height:${heights[i % heights.length]}px"></div>
+        <div class="skeleton" style="height:${heights[i % heights.length]}px"></div>
       </div>
     `).join('')
   }
@@ -62,38 +62,37 @@
     els.skeletonGrid.classList.toggle('hidden', state !== 'loading')
     els.resultsGrid.classList.toggle('hidden', state === 'error' || state === 'empty' || state === 'loading')
     els.metaBar.classList.toggle('hidden', state !== 'results')
+    els.categoriesSection.classList.toggle('hidden', state !== 'empty')
   }
 
   function bookmarkIconSvg() {
-    return '<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>'
+    return '<svg class="icon-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>'
   }
 
   function renderCard(item, index) {
     const delay = Math.min(index * 0.04, 0.4)
     const r18Badge = item.isR18
-      ? '<span class="absolute top-2.5 left-2.5 bg-red-500/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-full tracking-wide">R-18</span>'
+      ? '<span class="badge badge-r18">R-18</span>'
       : ''
     const pageBadge = item.pageCount > 1
-      ? `<span class="absolute top-2.5 right-2.5 bg-black/60 backdrop-blur text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">1/${item.pageCount}</span>`
+      ? `<span class="badge badge-pages">1/${item.pageCount}</span>`
       : ''
 
     return `
-      <div class="masonry-item card-enter group cursor-pointer" style="animation-delay:${delay}s" data-illust-id="${escapeHtml(item.id)}">
-        <div class="relative rounded-2xl overflow-hidden bg-ink-800 border border-white/5 hover:border-coral-500/40 transition-all duration-300 hover:shadow-[0_8px_40px_-8px_rgba(255,77,141,0.35)]">
+      <div class="masonry-item card-enter" style="animation-delay:${delay}s" data-index="${index}">
+        <div class="art-card">
           ${r18Badge}
           ${pageBadge}
           <img
             src="${item.thumbProxy}"
             loading="lazy"
             alt="${escapeHtml(item.title)}"
-            class="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.04] opacity-0"
-            onload="this.classList.remove('opacity-0')"
+            onload="this.style.opacity=1"
             onerror="this.closest('.masonry-item').style.display='none'"
-            style="transition: opacity .4s ease, transform .5s ease;"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
-            <p class="text-white font-semibold text-sm leading-snug line-clamp-2">${escapeHtml(item.title)}</p>
-            <p class="text-coral-300 text-xs mt-1">${escapeHtml(item.author)}</p>
+          <div class="card-overlay">
+            <p class="card-overlay-title">${escapeHtml(item.title)}</p>
+            <p class="card-overlay-author">${escapeHtml(item.author)}</p>
           </div>
         </div>
       </div>
@@ -121,6 +120,10 @@
     return data
   }
 
+  function randomPage() {
+    return Math.floor(Math.random() * 10) + 1
+  }
+
   async function runSearch(tag, count) {
     if (activeController) activeController.abort()
     activeController = new AbortController()
@@ -137,8 +140,8 @@
 
       if (!limited.length) {
         showState('empty')
-        els.emptyState.querySelector('p.font-display').textContent = 'Tidak ada hasil'
-        els.emptyState.querySelector('p:last-child').textContent = `Tidak ditemukan ilustrasi untuk tag "${tag}". Coba tag lain.`
+        els.emptyState.querySelector('.state-title').textContent = 'Tidak ada hasil'
+        els.emptyState.querySelector('.state-desc').textContent = `Tidak ditemukan ilustrasi untuk tag "${tag}". Coba tag lain.`
         return
       }
 
@@ -154,10 +157,6 @@
     }
   }
 
-  function randomPage() {
-    return Math.floor(Math.random() * 10) + 1
-  }
-
   async function openLightbox(item) {
     els.lightbox.classList.remove('hidden')
     els.lightbox.classList.add('flex')
@@ -165,28 +164,28 @@
 
     els.lightboxTitle.textContent = item.title
     els.lightboxAuthor.textContent = `oleh ${item.author}`
-    els.lightboxTags.innerHTML = (item.tags || []).slice(0, 8).map(t =>
-      `<span class="text-xs bg-white/5 border border-white/10 rounded-full px-2.5 py-1 text-slate-300">#${escapeHtml(t)}</span>`
+    els.lightboxTags.innerHTML = (item.tags || []).slice(0, 8).map((t) =>
+      `<span class="lightbox-tag">#${escapeHtml(t)}</span>`
     ).join('')
     els.lightboxBookmarks.innerHTML = item.bookmarkCount != null
       ? `${bookmarkIconSvg()} ${item.bookmarkCount.toLocaleString('id-ID')}`
       : ''
     els.lightboxDims.textContent = item.width && item.height ? `${item.width} × ${item.height}px` : ''
 
-    els.lightboxImages.innerHTML = `<div class="skeleton w-full h-80"></div>`
+    els.lightboxImages.innerHTML = `<div class="skeleton" style="height:20rem"></div>`
 
     try {
-      const data = await fetchJSON(`/api/pages?id=${encodeURIComponent(item.id)}`)
+      const data = await fetchJSON(`/api/detail?id=${encodeURIComponent(item.id)}`)
       const pages = data.pages || []
       if (!pages.length) throw new Error('Tidak ada gambar ditemukan.')
       els.lightboxImages.innerHTML = pages.map((p, i) => `
-        <img src="${p.proxy}" alt="Halaman ${i + 1}" class="w-full h-auto" loading="${i === 0 ? 'eager' : 'lazy'}" />
+        <img src="${p.proxy}" alt="Halaman ${i + 1}" loading="${i === 0 ? 'eager' : 'lazy'}" />
       `).join('')
     } catch (err) {
       els.lightboxImages.innerHTML = `
-        <div class="p-10 text-center text-slate-500">
+        <div class="lightbox-fallback">
           <p>Gagal memuat gambar penuh.</p>
-          <img src="${item.thumbProxy}" alt="${escapeHtml(item.title)}" class="max-w-full mx-auto mt-4 rounded-xl" />
+          <img src="${item.thumbProxy}" alt="${escapeHtml(item.title)}" />
         </div>
       `
     }
@@ -214,9 +213,10 @@
     runSearch(tag, parseInt(els.countSelect.value, 10))
   })
 
-  document.querySelectorAll('[data-tag]').forEach(btn => {
+  document.querySelectorAll('[data-tag]').forEach((btn) => {
     btn.addEventListener('click', () => {
       els.tagInput.value = btn.dataset.tag
+      document.querySelectorAll('.cat-card').forEach((c) => c.classList.toggle('active', c === btn))
       runSearch(btn.dataset.tag, parseInt(els.countSelect.value, 10))
     })
   })

@@ -1,12 +1,9 @@
 {
-  "name": "pixiv-explorer",
+  "name": "ukiyo-pixiv-explorer",
   "version": "1.0.0",
   "private": true,
   "description": "Modern Pixiv artwork explorer with serverless scraping API for Vercel",
   "engines": {
     "node": ">=18.x"
-  },
-  "scripts": {
-    "dev": "vercel dev"
   }
 }
